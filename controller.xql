@@ -192,18 +192,20 @@ declare function local:create-user($user as xs:string, $request-body) as element
 };
 
 declare function local:create-group($user as xs:string, $request-body) as element() {
-    let $group := usermanager:create-group(jsjson:parse-json($request-body)) return
-        if($group)then
+    let $parsed-json := jsjson:parse-json($request-body)
+    (: create the user :)
+    let $created-group := usermanager:create-group($parsed-json)
+    
+    return
+        if (exists($created-group)) then
             (
-                (: response:set-header("Location", local:get-group-location($group)),
-                response:set-status-code($local:HTTP_CREATED), :)
-
-                (: send back updated group json :)
-                usermanager:get-group($group)
-            ) else (
-            response:set-status-code($local:HTTP_INTERNAL_SERVER_ERROR),
-            <error>could not create group</error>
-        )
+                usermanager:get-group($created-group)
+            )
+        else
+            (
+                response:set-status-code($local:HTTP_INTERNAL_SERVER_ERROR),
+                <error>could not create group</error>
+            )
 };
 
 declare function local:get-user($user as xs:string) as element() {

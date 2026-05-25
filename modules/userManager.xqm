@@ -218,10 +218,17 @@ declare function usermanager:create-group($group-json as element(json)) as xs:st
 
     let $group := $group-json/pair[@name eq "group"],
     $description := $group-json/pair[@name eq "description"]
+
+    let $err := try {
+        (: TODO implement secman module functions instead :)
+        secman:create-group($group)
+    } catch * {
+        $err:description
+    }
+
     return
 
-        (: TODO implement secman module functions instead :)
-        if(secman:create-group($group))then (
+        if(empty($err))then (
             secman:set-group-metadata($group, $usermanager:METADATA_DESCRIPTION_KEY, $description),
 
             for $member in $group-json/pair[@name eq "members"][@type eq "array"]/item
