@@ -124,7 +124,7 @@ declare function usermanager:create-user($user-json as element(json)) as xs:stri
     $groups := $user-json/pair[@name eq "groups"][@type eq "array"]/item/string(text()) return
     (
         (: TODO implement secman module functions instead, create-group returns a boolean, decide on either boolean or error - probably error! :)
-        secman:create-account($user, $password, head($groups), tail($groups)),
+        secman:create-account($user, $password, $groups),
         if($disabled)then
             secman:set-account-enabled($user, false)       (: TODO add as an arg to secman:create-user function :)
         else(),
